@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import type { CSSProperties } from 'react';
 import type { TableProject } from './types';
+import { getToneStyles } from './colorTone';
 import { getColumnWidths, getPreviewMetrics } from './previewMetrics';
 
 type TablePreviewProps = {
@@ -10,6 +11,7 @@ type TablePreviewProps = {
 export const TablePreview = forwardRef<HTMLDivElement, TablePreviewProps>(({ project }, ref) => {
   const metrics = getPreviewMetrics(project);
   const columnWidths = getColumnWidths(project.columns.length);
+  const toneStyles = getToneStyles(project);
 
   return (
     <div
@@ -29,6 +31,7 @@ export const TablePreview = forwardRef<HTMLDivElement, TablePreviewProps>(({ pro
           '--cell-pad-x': `${metrics.cellPaddingX}px`,
           '--cell-pad-y': `${metrics.cellPaddingY}px`,
           '--line-clamp': metrics.lineClamp,
+          ...toneStyles,
         } as CSSProperties
       }
     >

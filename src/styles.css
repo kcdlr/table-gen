@@ -175,6 +175,47 @@ button:disabled {
   color: #be123c;
 }
 
+.text-button {
+  border-radius: 6px;
+  background: transparent;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 6px;
+}
+
+.text-button:hover {
+  background: #eff6ff;
+}
+
+.tone-editor {
+  display: grid;
+  gap: 10px;
+}
+
+.range-field {
+  display: grid;
+  gap: 6px;
+}
+
+.range-field > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.range-field strong {
+  color: #172033;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.range-field input[type="range"] {
+  height: 24px;
+  padding: 0;
+  accent-color: #c9222a;
+}
+
 .sheet-wrap {
   min-height: 0;
   overflow: auto;
@@ -312,6 +353,9 @@ button:disabled {
   height: 1080px;
   overflow: hidden;
   color: #fff;
+  background:
+    radial-gradient(circle at 14% 12%, var(--bg-glow), transparent 34%),
+    linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 48%, var(--bg-c) 100%);
 }
 
 .series-table {
@@ -449,9 +493,10 @@ button:disabled {
   --primary-text: #ffffff;
   --body-text: #ffeeca;
   --accent-text: #ffcd5f;
-  background:
-    radial-gradient(circle at 14% 12%, rgba(255, 188, 73, 0.26), transparent 34%),
-    linear-gradient(135deg, #101827 0%, #111c30 48%, #080d1c 100%);
+  --bg-glow: rgba(255, 188, 73, 0.26);
+  --bg-a: #101827;
+  --bg-b: #111c30;
+  --bg-c: #080d1c;
 }
 
 .preset-clean-cyan {
@@ -469,7 +514,10 @@ button:disabled {
   --primary-text: #143247;
   --body-text: #29485a;
   --accent-text: #007c9a;
-  background: linear-gradient(135deg, #e9f6fb 0%, #f8fbfd 52%, #d9eef5 100%);
+  --bg-glow: rgba(84, 205, 230, 0.18);
+  --bg-a: #e9f6fb;
+  --bg-b: #f8fbfd;
+  --bg-c: #d9eef5;
 }
 
 .preset-magazine-red {
@@ -487,7 +535,10 @@ button:disabled {
   --primary-text: #ffffff;
   --body-text: #f1e7dc;
   --accent-text: #ff7379;
-  background: linear-gradient(135deg, #2a2424 0%, #120f0f 50%, #3a1014 100%);
+  --bg-glow: rgba(212, 54, 64, 0.2);
+  --bg-a: #2a2424;
+  --bg-b: #120f0f;
+  --bg-c: #3a1014;
 }
 
 .preset-mono-graphite {
@@ -505,5 +556,8 @@ button:disabled {
   --primary-text: #ffffff;
   --body-text: #d7deea;
   --accent-text: #f8fafc;
-  background: linear-gradient(135deg, #d8dee8 0%, #7e8794 48%, #1d232d 100%);
+  --bg-glow: rgba(216, 222, 232, 0.16);
+  --bg-a: #d8dee8;
+  --bg-b: #7e8794;
+  --bg-c: #1d232d;
 }

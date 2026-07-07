@@ -13,6 +13,20 @@ const presetIds = new Set<PresetId>(presets.map((preset) => preset.id));
 
 const asText = (value: unknown, fallback = '') => (typeof value === 'string' ? value : fallback);
 
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+const asNumber = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+
+const normalizeTone = (value: unknown): TableProject['tone'] => {
+  const source = typeof value === 'object' && value !== null ? (value as Partial<TableProject['tone']>) : {};
+
+  return {
+    lightness: clamp(Math.round(asNumber(source.lightness, defaultProject.tone.lightness)), -30, 30),
+    chroma: clamp(Math.round(asNumber(source.chroma, defaultProject.tone.chroma)), -50, 50),
+    hue: clamp(Math.round(asNumber(source.hue, defaultProject.tone.hue)), -180, 180),
+  };
+};
+
 const normalizeColumns = (value: unknown) => {
   const source = Array.isArray(value) ? value : defaultProject.columns;
   const columns = source
@@ -52,6 +66,7 @@ export const normalizeProject = (value: unknown): TableProject => {
     columns,
     rows,
     preset,
+    tone: normalizeTone(candidate.tone),
     canvas: { width: 1920, height: 1080 },
   };
 };

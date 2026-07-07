@@ -11,6 +11,11 @@ export type TableProject = {
   columns: string[];
   rows: string[][];
   preset: PresetId;
+  tone: {
+    lightness: number;
+    chroma: number;
+    hue: number;
+  };
   canvas: {
     width: 1920;
     height: 1080;

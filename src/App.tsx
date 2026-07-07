@@ -18,7 +18,13 @@ import { TablePreview } from './TablePreview';
 import { MAX_COLUMNS, MAX_ROWS, MIN_COLUMNS, MIN_ROWS, type PresetId, type TableProject } from './types';
 import { usePreviewScale } from './usePreviewScale';
 
-const DRAFT_KEY = 'table-studio-draft-v2';
+const DRAFT_KEY = 'table-studio-draft-v3';
+
+const toneControls = [
+  { key: 'lightness', label: '明度', min: -30, max: 30, unit: '%' },
+  { key: 'chroma', label: '彩度', min: -50, max: 50, unit: '%' },
+  { key: 'hue', label: '色相', min: -180, max: 180, unit: 'deg' },
+] as const;
 
 export const App = () => {
   const [project, setProject] = useState<TableProject>(() => {
@@ -103,6 +109,27 @@ export const App = () => {
         rows: current.rows.map((row) => row.filter((_, index) => index !== columnIndex)),
       };
     });
+  };
+
+  const updateTone = (key: (typeof toneControls)[number]['key'], value: number) => {
+    updateProject((current) => ({
+      ...current,
+      tone: {
+        ...current.tone,
+        [key]: value,
+      },
+    }));
+  };
+
+  const resetTone = () => {
+    updateProject((current) => ({
+      ...current,
+      tone: {
+        lightness: 0,
+        chroma: 0,
+        hue: 0,
+      },
+    }));
   };
 
   const importJson = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -197,6 +224,36 @@ export const App = () => {
             </select>
           </label>
           <p className="preset-note">{presets.find((preset) => preset.id === project.preset)?.description}</p>
+        </section>
+
+        <section className="field-section">
+          <div className="section-title">
+            <span>全体の色調</span>
+            <button className="text-button" onClick={resetTone}>
+              0に戻す
+            </button>
+          </div>
+          <div className="tone-editor">
+            {toneControls.map((control) => (
+              <label className="range-field" key={control.key}>
+                <span>
+                  {control.label}
+                  <strong>
+                    {project.tone[control.key]}
+                    {control.unit}
+                  </strong>
+                </span>
+                <input
+                  type="range"
+                  min={control.min}
+                  max={control.max}
+                  value={project.tone[control.key]}
+                  onChange={(event) => updateTone(control.key, Number(event.target.value))}
+                />
+              </label>
+            ))}
+          </div>
+          <p className="preset-note">LCHの明度・彩度・色相に相当する全体補正として、出力画像にも反映されます。</p>
         </section>
 
         <section className="field-section">
