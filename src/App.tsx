@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { toPng } from 'html-to-image';
 import {
   Download,
@@ -11,6 +11,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { adjustColumnBoundary, addColumnWidth, getDefaultColumnWidths, removeColumnWidth } from './columnWidths';
 import { defaultProject, presets } from './data';
 import { downloadBlob, downloadJson, makeSafeFileName } from './export';
 import { normalizeProject, parseProjectFile, resizeRowsForColumns } from './project';
@@ -18,7 +19,7 @@ import { TablePreview } from './TablePreview';
 import { MAX_COLUMNS, MAX_ROWS, MIN_COLUMNS, MIN_ROWS, type PresetId, type TableProject } from './types';
 import { usePreviewScale } from './usePreviewScale';
 
-const DRAFT_KEY = 'table-studio-draft-v3';
+const DRAFT_KEY = 'table-studio-draft-v4';
 
 const toneControls = [
   { key: 'lightness', label: '明度', min: -30, max: 30, unit: '%' },
@@ -91,6 +92,7 @@ export const App = () => {
       return {
         ...current,
         columns: nextColumns,
+        columnWidths: addColumnWidth(current.columnWidths),
         rows: resizeRowsForColumns(current.rows, nextColumns.length),
       };
     });
@@ -106,9 +108,44 @@ export const App = () => {
       return {
         ...current,
         columns: nextColumns,
+        columnWidths: removeColumnWidth(current.columnWidths, columnIndex),
         rows: current.rows.map((row) => row.filter((_, index) => index !== columnIndex)),
       };
     });
+  };
+
+  const resetColumnWidths = () => {
+    updateProject((current) => ({
+      ...current,
+      columnWidths: getDefaultColumnWidths(current.columns.length),
+    }));
+  };
+
+  const startColumnResize = (event: ReactPointerEvent<HTMLButtonElement>, boundaryIndex: number) => {
+    event.preventDefault();
+    const table = event.currentTarget.closest('table');
+    const tableWidth = table?.getBoundingClientRect().width ?? 0;
+    const startX = event.clientX;
+    const startWidths = project.columnWidths;
+
+    if (tableWidth <= 0) {
+      return;
+    }
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      const deltaPercent = ((moveEvent.clientX - startX) / tableWidth) * 100;
+      const columnWidths = adjustColumnBoundary(startWidths, boundaryIndex, deltaPercent);
+      setProject((current) => normalizeProject({ ...current, columnWidths }));
+    };
+
+    const handlePointerUp = () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      setStatus('列幅を更新しました。');
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp, { once: true });
   };
 
   const updateTone = (key: (typeof toneControls)[number]['key'], value: number) => {
@@ -259,9 +296,14 @@ export const App = () => {
         <section className="field-section">
           <div className="section-title">
             <span>列</span>
-            <button className="icon-button" onClick={addColumn} disabled={project.columns.length >= MAX_COLUMNS} title="列を追加">
-              <Plus size={18} />
-            </button>
+            <div className="compact-actions">
+              <button className="text-button" onClick={resetColumnWidths}>
+                幅を戻す
+              </button>
+              <button className="icon-button" onClick={addColumn} disabled={project.columns.length >= MAX_COLUMNS} title="列を追加">
+                <Plus size={18} />
+              </button>
+            </div>
           </div>
           <div className="column-editor">
             {project.columns.map((column, index) => (
@@ -277,6 +319,7 @@ export const App = () => {
                     }))
                   }
                 />
+                <span className="width-chip">{project.columnWidths[index].toFixed(0)}%</span>
                 <button
                   className="icon-button danger"
                   onClick={() => removeColumn(index)}
@@ -299,10 +342,26 @@ export const App = () => {
           </div>
           <div className="sheet-wrap">
             <table className="sheet-table">
+              <colgroup>
+                {project.columnWidths.map((width, index) => (
+                  <col key={`sheet-col-${index}`} style={{ width: `${width}%` }} />
+                ))}
+                <col className="sheet-action-col" />
+              </colgroup>
               <thead>
                 <tr>
                   {project.columns.map((column, index) => (
-                    <th key={`sheet-head-${index}`}>{column}</th>
+                    <th key={`sheet-head-${index}`}>
+                      <span>{column}</span>
+                      {index < project.columns.length - 1 ? (
+                        <button
+                          className="resize-handle"
+                          onPointerDown={(event) => startColumnResize(event, index)}
+                          title="列幅をドラッグで変更"
+                          aria-label={`${column} の右端をドラッグして列幅を変更`}
+                        />
+                      ) : null}
+                    </th>
                   ))}
                   <th aria-label="操作" />
                 </tr>

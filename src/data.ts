@@ -4,6 +4,7 @@ export const defaultProject: TableProject = {
   title: '週末公開映画ガイド',
   badge: 'MOVIE GUIDE',
   columns: ['作品名', 'ジャンル', '公開日'],
+  columnWidths: [48, 24, 28],
   rows: [
     ['夜明けのスクリーン', 'ドラマ', '2026-07-10'],
     ['ミッドナイト・ランウェイ', 'サスペンス', '2026-07-10'],

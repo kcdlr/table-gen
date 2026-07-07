@@ -9,6 +9,7 @@ export type TableProject = {
   title: string;
   badge: string;
   columns: string[];
+  columnWidths: number[];
   rows: string[][];
   preset: PresetId;
   tone: {

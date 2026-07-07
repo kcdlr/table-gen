@@ -1,15 +1,5 @@
 import type { TableProject } from './types';
 
-const columnWidthMap: Record<number, number[]> = {
-  2: [58, 42],
-  3: [44, 34, 22],
-  4: [40, 25, 20, 15],
-  5: [34, 22, 18, 14, 12],
-};
-
-export const getColumnWidths = (count: number) =>
-  columnWidthMap[count] ?? Array.from({ length: count }, () => 100 / count);
-
 export const getPreviewMetrics = (project: TableProject) => {
   const rowCount = project.rows.length;
   const columnCount = project.columns.length;

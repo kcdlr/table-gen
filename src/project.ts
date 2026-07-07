@@ -7,6 +7,7 @@ import {
   type TableProject,
   type TableProjectFile,
 } from './types';
+import { normalizeColumnWidths } from './columnWidths';
 import { defaultProject, presets } from './data';
 
 const presetIds = new Set<PresetId>(presets.map((preset) => preset.id));
@@ -64,6 +65,7 @@ export const normalizeProject = (value: unknown): TableProject => {
     title: asText(candidate.title, defaultProject.title).trim() || defaultProject.title,
     badge: asText(candidate.badge, defaultProject.badge).trim() || defaultProject.badge,
     columns,
+    columnWidths: normalizeColumnWidths(candidate.columnWidths, columns.length),
     rows,
     preset,
     tone: normalizeTone(candidate.tone),
